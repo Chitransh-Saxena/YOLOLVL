@@ -1,0 +1,171 @@
+# Building YoLvL locally
+
+Everything here runs on macOS, Windows or Linux. **You do not need Xcode or Android Studio to
+develop** — Expo Go on your own phone covers day-to-day work, and the web target covers quick checks.
+Native toolchains only matter if you want a local native build, and even then EAS can do it in the
+cloud instead (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+
+---
+
+## 1. Prerequisites
+
+| | |
+|---|---|
+| **Node.js** | 20 LTS or newer (built and tested on 24) |
+| **npm** | 10+ (ships with Node) |
+| **Expo Go** | On your phone, from the App Store or Play Store — optional but recommended |
+| **Watchman** | macOS/Linux only, optional. Speeds up file watching: `brew install watchman` |
+
+Check what you have:
+
+```bash
+node -v && npm -v
+```
+
+---
+
+## 2. Install
+
+```bash
+git clone https://github.com/ashish8754/YOLOLVL.git
+cd YOLOLVL
+npm install
+```
+
+> **Why `.npmrc` matters.** The repo pins `legacy-peer-deps=true`. Expo Router 57 bundles Radix and
+> `vaul` for its web layer, which declare a peer range on `react-dom` that npm's strict resolver
+> rejects against React 19. The flag is the supported workaround; without it `npm install` fails with
+> `ERESOLVE`. Do not remove it unless you have re-verified a clean install.
+
+---
+
+## 3. Run it
+
+```bash
+npx expo start
+```
+
+Then pick a target from the terminal:
+
+| Key | Target | Needs |
+|---|---|---|
+| `w` | Web, in your browser | nothing |
+| — | **Expo Go**: scan the QR with your phone | phone on the same Wi-Fi |
+| `a` | Android emulator | Android Studio + an AVD |
+| `i` | iOS simulator | Xcode (macOS only) |
+
+Or go straight there:
+
+```bash
+npm run web
+npm run android
+npm run ios
+```
+
+**Expo Go is the recommended loop.** It gives you the real thing — real fonts, real gestures, real
+haptics — with hot reload and no native toolchain. The web target renders faithfully and is ideal for
+fast iteration, but it is not the shipping target: notifications are a no-op, haptics are skipped, and
+`expo-blur` falls back to a flat translucent fill.
+
+Phone can't see the dev server? Use a tunnel:
+
+```bash
+npx expo start --tunnel
+```
+
+---
+
+## 4. The three gates
+
+```bash
+npm run check
+```
+
+Runs, in order:
+
+```bash
+npm run typecheck   # tsc --noEmit
+npm run lint        # expo lint
+npm test            # jest
+```
+
+All three must be clean before you commit. `npm test` alone is a fast inner loop while you work on the
+game rules — the whole suite runs in a few seconds because `src/domain/` is pure TypeScript with no
+React or native dependencies.
+
+---
+
+## 5. Environment variables
+
+One optional variable, for the AI Coach:
+
+```bash
+# .env  (git-ignored)
+EXPO_PUBLIC_ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Leave it unset and the Coach falls back to a local deterministic responder that answers from your real
+player data. The app is fully functional without a key.
+
+> `EXPO_PUBLIC_*` variables are **embedded into the JavaScript bundle** and are readable by anyone who
+> has the app. That is fine for local development. For a public release, proxy the API through a
+> backend you control rather than shipping a key — see the note in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+---
+
+## 6. Project conventions
+
+**Path alias.** `@/` maps to `src/`. Import `@/domain/progression`, never `../../../domain/progression`.
+
+**Where things belong.**
+
+- `src/domain/` — game rules. Pure functions, no React, no storage, no I/O. If it can be unit-tested
+  without mocking, it goes here.
+- `src/store/` — the single zustand store. All state mutation lives here; screens call actions.
+- `src/components/ui/` — the shared primitive library. Screen-specific components live beside their
+  screen in `src/components/<area>/`.
+- `src/theme/` — design tokens. No hard-coded colours anywhere else.
+
+**Selectors.** Subscribe narrowly — `useAppStore((s) => s.player.level)`, not the whole store. Never
+return a freshly built array or object from a selector; select the raw slice and derive with `useMemo`.
+
+**Metro exclusions.** `metro.config.js` blocks `yolvl/` (the old Flutter app) and `new-design/` (the
+web mockups). They are reference material, not part of the bundle. Leave the block list alone unless
+you are moving those directories.
+
+**Pressables.** On web, a `Pressable` with `accessibilityRole="button"` renders a real `<button>`.
+Nesting two of them produces invalid HTML and a console error, so a card with its own action button
+must render the body and the action as siblings, not parent and child. `QuestCard` and the habit tile
+both show the pattern.
+
+---
+
+## 7. Common problems
+
+**`ERESOLVE` during install** — `.npmrc` is missing or was edited. See §2.
+
+**`Unable to resolve module react-native-worklets`** — Reanimated 4 needs it as a direct dependency:
+`npx expo install react-native-worklets`.
+
+**`Cannot find module 'babel-preset-expo'`** — you added a `babel.config.js`. SDK 57 does not need one;
+Metro's transform worker handles it. Delete the file.
+
+**Typed-route errors on a route you just added** — the route types are generated by the dev server.
+Start it once (`npx expo start`) and `.expo/types/router.d.ts` regenerates.
+
+**Stale bundle after dependency changes** — `npx expo start --clear`.
+
+**Fonts look wrong on web** — faces load lazily; only the weights actually used are fetched. Check
+`document.fonts` in the console before assuming a bug.
+
+---
+
+## 8. Resetting app state
+
+State lives in AsyncStorage under `yololvl.state.v1`.
+
+- **In-app:** Settings → Wipe all data.
+- **Web:** `localStorage.clear()` in the console, then reload.
+- **Expo Go:** delete and re-add the project, or use the in-app wipe.
+
+Export a backup first if you want it back — Settings → Backup & restore.
