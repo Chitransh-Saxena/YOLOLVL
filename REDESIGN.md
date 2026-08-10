@@ -1,7 +1,8 @@
 # YoLvL v2 — React Native rebuild
 
 This branch (`feat/rn-redesign`) rebuilds YoLvL from scratch in React Native against the new design in
-`new-design/`. The v1 Flutter app stays in `yolvl/` as the reference implementation; nothing in it changed.
+`new-design/`, and removes the v1 Flutter app it replaces. v1 remains available in git history — it was
+last present at commit `79cc8ea` — and every rule it encoded is reproduced and tested here.
 
 ## Running it
 
@@ -38,8 +39,7 @@ src/
   hooks/                 app-resume lifecycle
 ```
 
-`metro.config.js` excludes `yolvl/` and `new-design/` from the bundler — they are reference material, not
-part of the app.
+`metro.config.js` excludes `new-design/` from the bundler — it is reference material, not part of the app.
 
 ## What carried over from v1
 

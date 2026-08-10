@@ -29,6 +29,16 @@ people engaged with games for forty years: **numbers that go up, slowly, in resp
 
 ## Screens
 
+<p align="center">
+  <img src="assets/screenshots/home.png" width="31%" alt="Home — the System's greeting, the sigil, level and EXP, stat chips, today's quests" />
+  <img src="assets/screenshots/character.png" width="31%" alt="Profile — the six attributes with 7-day deltas and sparklines" />
+  <img src="assets/screenshots/progress.png" width="31%" alt="Progress — XP over 30 days, streaks, sessions and time invested" />
+</p>
+<p align="center">
+  <img src="assets/screenshots/coach.png" width="31%" alt="Coach — a conversation with the System" />
+  <img src="assets/screenshots/habits.png" width="31%" alt="Habit library — fourteen built-in practices, searchable and filterable" />
+</p>
+
 | | |
 |---|---|
 | **Home** | The System's greeting, your sigil, level and EXP, six stat chips, today's quests. |
@@ -39,12 +49,13 @@ people engaged with games for forty years: **numbers that go up, slowly, in resp
 | **Habit library** | Fourteen built-in practices plus anything you invent, searchable and filterable. |
 | **Level-up** | A cinematic, then the panel where you spend the points you earned. |
 | **End of day** | What you cleared, what you missed, and a place to write it down. |
+| **History** | Every log, grouped by day, filterable by range and activity, deletable. |
 
 The visual language — deep violet on near-black, Geist for interface, JetBrains Mono for every number —
 comes from the design in `new-design/`, which is a React web mockup used purely as reference.
 
-> **Screenshots:** not yet captured. The app has so far been verified against the web build; grab real
-> device screenshots on your first Expo Go run and drop them here.
+> Screenshots are from the web build at a 420 px viewport, on a fresh save one day in. They are the
+> real app, not mockups.
 
 ---
 
@@ -100,7 +111,6 @@ src/
   components/ui/         the primitive library (Txt, StatChip, QuestCard, AvatarSigil, charts…)
   theme/                 design tokens, fonts, shadow/glow recipes
   services/              coach replies, local notifications
-yolvl/                   the original Flutter app, kept as reference — not built
 new-design/              the web design mockups — reference only, excluded from the bundle
 ```
 
@@ -145,7 +155,8 @@ log and having stats, EXP, level and quest progress all roll back exactly, and t
 
 ## History
 
-This is v2. The original was a Flutter app, still in `yolvl/`. The rebuild keeps every game rule
+This is v2. The original was a Flutter app, removed in this branch once the rebuild replaced it; it
+remains in git history at tag-able commit `79cc8ea` and earlier. The rebuild keeps every game rule
 identical — the tests are written against the numbers the Flutter test suite asserted — while replacing
 the interface entirely.
 

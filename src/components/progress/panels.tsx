@@ -417,7 +417,11 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   tile: {
-    flex: 1,
+    // Two per row. At phone widths four tiles leave ~85px each, which breaks
+    // labels like "CURRENT STREAK" mid-word.
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 150,
     padding: 14,
     borderRadius: radius.md,
     backgroundColor: surface.card,

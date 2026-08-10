@@ -129,9 +129,8 @@ player data. The app is fully functional without a key.
 **Selectors.** Subscribe narrowly — `useAppStore((s) => s.player.level)`, not the whole store. Never
 return a freshly built array or object from a selector; select the raw slice and derive with `useMemo`.
 
-**Metro exclusions.** `metro.config.js` blocks `yolvl/` (the old Flutter app) and `new-design/` (the
-web mockups). They are reference material, not part of the bundle. Leave the block list alone unless
-you are moving those directories.
+**Metro exclusions.** `metro.config.js` blocks `new-design/` — the web mockups are reference material,
+not part of the bundle. Leave the block list alone unless you move that directory.
 
 **Pressables.** On web, a `Pressable` with `accessibilityRole="button"` renders a real `<button>`.
 Nesting two of them produces invalid HTML and a console error, so a card with its own action button
